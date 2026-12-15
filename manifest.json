@@ -1,0 +1,35 @@
+{
+  "manifest_version": 3,
+  "name": "HelloWork Network Finder Mobile",
+  "version": "0.2.0",
+  "description": "Retrouve localement vos contacts sur les offres HelloWork.",
+  "permissions": [],
+  "host_permissions": [
+    "*://*.hellowork.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.hellowork.com/*"
+      ],
+      "js": [
+        "network-finder-core.js",
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "Connections.csv"
+      ],
+      "matches": [
+        "*://*.hellowork.com/*"
+      ]
+    }
+  ]
+}

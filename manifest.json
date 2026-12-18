@@ -2,15 +2,17 @@
   "manifest_version": 3,
   "name": "HelloWork Network Finder Mobile",
   "version": "0.2.0",
-  "description": "Retrouve localement vos contacts sur les offres HelloWork.",
+  "description": "Retrouve localement vos contacts sur les offres HelloWork et Welcome to the Jungle.",
   "permissions": [],
   "host_permissions": [
-    "*://*.hellowork.com/*"
+    "*://*.hellowork.com/*",
+    "*://*.welcometothejungle.com/*"
   ],
   "content_scripts": [
     {
       "matches": [
-        "*://*.hellowork.com/*"
+        "*://*.hellowork.com/*",
+        "*://*.welcometothejungle.com/*"
       ],
       "js": [
         "network-finder-core.js",
@@ -28,7 +30,8 @@
         "Connections.csv"
       ],
       "matches": [
-        "*://*.hellowork.com/*"
+        "*://*.hellowork.com/*",
+        "*://*.welcometothejungle.com/*"
       ]
     }
   ]

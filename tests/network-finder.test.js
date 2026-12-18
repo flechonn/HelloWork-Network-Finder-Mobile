@@ -30,6 +30,31 @@ test("reconnaît les offres HelloWork détaillées", () => {
   );
 });
 
+test("reconnaît les offres Welcome to the Jungle détaillées", () => {
+  assert.equal(
+    core.isDetailedJobPage(
+      new URL(
+        "https://www.welcometothejungle.com/fr/companies/kaizen/jobs/ingenieur-logiciel"
+      )
+    ),
+    true
+  );
+  assert.equal(
+    core.isDetailedJobPage(
+      new URL("https://www.welcometothejungle.com/fr/companies/kaizen")
+    ),
+    false
+  );
+  assert.equal(
+    core.isDetailedJobPage(
+      new URL(
+        "https://welcometothejungle.com.example.org/fr/companies/kaizen/jobs/ingenieur"
+      )
+    ),
+    false
+  );
+});
+
 test("importe un CSV et trouve les contacts de la bonne entreprise", () => {
   const csv = [
     "First Name,Last Name,URL,Email Address,Company,Position,Connected On",
@@ -46,20 +71,21 @@ test("importe un CSV et trouve les contacts de la bonne entreprise", () => {
   assert.deepEqual(core.findMatchingContacts("Entreprise inconnue", contacts), []);
 });
 
-test("le manifeste V3 référence les fichiers et autorise HelloWork", () => {
+test("le manifeste V3 référence les fichiers et autorise les sites pris en charge", () => {
   const manifest = JSON.parse(
     fs.readFileSync(path.join(projectRoot, "manifest.json"), "utf8")
   );
   const contentScript = manifest.content_scripts[0];
   const resources = manifest.web_accessible_resources[0];
+  const supportedSites = ["*://*.hellowork.com/*", "*://*.welcometothejungle.com/*"];
 
   assert.equal(manifest.manifest_version, 3);
-  assert.deepEqual(manifest.host_permissions, ["*://*.hellowork.com/*"]);
-  assert.deepEqual(contentScript.matches, ["*://*.hellowork.com/*"]);
+  assert.deepEqual(manifest.host_permissions, supportedSites);
+  assert.deepEqual(contentScript.matches, supportedSites);
   assert.deepEqual(contentScript.js, ["network-finder-core.js", "content.js"]);
   assert.ok(fs.existsSync(path.join(projectRoot, contentScript.css[0])));
   assert.deepEqual(resources.resources, ["Connections.csv"]);
-  assert.deepEqual(resources.matches, ["*://*.hellowork.com/*"]);
+  assert.deepEqual(resources.matches, supportedSites);
   for (const file of contentScript.js) {
     assert.ok(fs.existsSync(path.join(projectRoot, file)), `${file} absent`);
   }

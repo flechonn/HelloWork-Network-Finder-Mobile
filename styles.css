@@ -18,6 +18,41 @@
   overflow-wrap: anywhere;
 }
 
+.hw-network-finder-close {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 24px/1 Arial, sans-serif;
+  cursor: pointer;
+}
+
+.hw-network-finder-close:hover {
+  background: #edf0f4;
+}
+
+.hw-network-finder-heading {
+  display: block;
+  padding-right: 32px;
+}
+
+#hellowork-network-finder.hw-network-finder-error {
+  border-color: #b42318;
+}
+
+.hw-network-finder-error-message {
+  margin: 8px 0 0;
+  color: #7a271a;
+}
+
 .hw-network-finder-list {
   display: grid;
   gap: 10px;

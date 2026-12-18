@@ -6,6 +6,13 @@
   const core = globalThis.HelloWorkNetworkFinder;
   const extensionApi = globalThis.browser || globalThis.chrome;
 
+  class ConnectionsFileMissingError extends Error {
+    constructor() {
+      super("Connections.csv est manquant");
+      this.name = "ConnectionsFileMissingError";
+    }
+  }
+
   function debug(message, details) {
     if (details === undefined) {
       console.info(`${DEBUG_PREFIX} ${message}`);
@@ -183,6 +190,9 @@
     });
 
     if (!response.ok) {
+      if (response.status === 404) {
+        throw new ConnectionsFileMissingError();
+      }
       throw new Error(`Impossible de charger Connections.csv (${response.status})`);
     }
 
@@ -192,14 +202,55 @@
     return contacts;
   }
 
-  function renderPanel(companyName, contacts) {
+  function createPanel(label) {
     document.getElementById(PANEL_ID)?.remove();
 
     const panel = document.createElement("aside");
     panel.id = PANEL_ID;
-    panel.setAttribute("aria-label", "Contacts de votre réseau");
+    panel.setAttribute("aria-label", label);
+
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "hw-network-finder-close";
+    closeButton.setAttribute("aria-label", "Fermer");
+    closeButton.textContent = "×";
+    closeButton.addEventListener("click", () => panel.remove());
+    panel.appendChild(closeButton);
+
+    return panel;
+  }
+
+  function appendPanel(panel) {
+    const host =
+      document.querySelector("main") ||
+      document.querySelector("#main") ||
+      document.body;
+    host.appendChild(panel);
+  }
+
+  function renderMissingConnectionsFile() {
+    const panel = createPanel("Fichier Connections.csv manquant");
+    panel.className = "hw-network-finder-error";
+    panel.setAttribute("role", "alert");
 
     const heading = document.createElement("strong");
+    heading.className = "hw-network-finder-heading";
+    heading.textContent = "Fichier Connections.csv manquant";
+
+    const message = document.createElement("p");
+    message.className = "hw-network-finder-error-message";
+    message.textContent =
+      "Ajoutez Connections.csv au dossier de l’extension, puis rechargez-la.";
+
+    panel.append(heading, message);
+    appendPanel(panel);
+  }
+
+  function renderPanel(companyName, contacts) {
+    const panel = createPanel("Contacts de votre réseau");
+
+    const heading = document.createElement("strong");
+    heading.className = "hw-network-finder-heading";
     heading.textContent = `${contacts.length} contact${contacts.length > 1 ? "s" : ""} chez ${companyName}`;
 
     const list = document.createElement("div");
@@ -249,11 +300,7 @@
 
     panel.append(heading, list);
 
-    const host =
-      document.querySelector("main") ||
-      document.querySelector("#main") ||
-      document.body;
-    host.appendChild(panel);
+    appendPanel(panel);
   }
 
   async function findNetworkContacts() {
@@ -303,6 +350,11 @@
         debug("Aucun affichage : aucun contact ne correspond");
       }
     } catch (error) {
+      if (error instanceof ConnectionsFileMissingError) {
+        console.error(`${DEBUG_PREFIX} Connections.csv est manquant`, error);
+        renderMissingConnectionsFile();
+        return;
+      }
       console.error(`${DEBUG_PREFIX} Échec de l'exécution`, error);
     }
   }
